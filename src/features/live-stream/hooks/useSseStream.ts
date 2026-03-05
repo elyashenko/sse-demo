@@ -16,7 +16,8 @@ import type {
 
 const SSE_URL = '/api/events';
 const MAX_RECONNECT_ATTEMPTS = 5;
-const RECONNECT_BASE_DELAY_MS = 1500;
+const RECONNECT_BASE_DELAY_MS = 1_500;
+const MAX_RECONNECT_DELAY_MS = 60_000;
 
 export function useSseStream() {
   const dispatch = useAppDispatch();
@@ -94,7 +95,10 @@ export function useSseStream() {
         return;
       }
 
-      const delay = RECONNECT_BASE_DELAY_MS * Math.pow(2, attemptsRef.current - 1);
+      const delay = Math.min(
+        RECONNECT_BASE_DELAY_MS * Math.pow(2, attemptsRef.current - 1),
+        MAX_RECONNECT_DELAY_MS,
+      );
       dispatch(setStatus('reconnecting'));
 
       reconnectTimerRef.current = setTimeout(() => {

@@ -6,6 +6,7 @@ import {
   createTestStore,
   createWrapper,
   triggerErrorAndAdvance,
+  reconnectDelay,
 } from './setup';
 
 describe('useSseStream — реконнект', () => {
@@ -90,7 +91,7 @@ describe('useSseStream — реконнект', () => {
     });
 
     act(() => {
-      vi.advanceTimersByTime(1500 * Math.pow(2, 2));
+      vi.advanceTimersByTime(reconnectDelay(2));
     });
 
     act(() => {
@@ -106,5 +107,13 @@ describe('useSseStream — реконнект', () => {
     });
 
     expect(store.getState().liveStream.status).toBe('error');
+  });
+
+  it('задержка реконнекта ограничена 60 секундами (cap)', () => {
+    expect(reconnectDelay(0)).toBe(1_500);
+    expect(reconnectDelay(1)).toBe(3_000);
+    expect(reconnectDelay(5)).toBe(48_000);
+    expect(reconnectDelay(6)).toBe(60_000);
+    expect(reconnectDelay(10)).toBe(60_000);
   });
 });

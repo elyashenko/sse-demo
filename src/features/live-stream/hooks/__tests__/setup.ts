@@ -70,12 +70,19 @@ export function createWrapper(store: TestStore) {
   };
 }
 
+const RECONNECT_BASE_DELAY_MS = 1_500;
+const MAX_RECONNECT_DELAY_MS = 60_000;
+
+export function reconnectDelay(attempt: number): number {
+  return Math.min(RECONNECT_BASE_DELAY_MS * Math.pow(2, attempt), MAX_RECONNECT_DELAY_MS);
+}
+
 export function triggerErrorAndAdvance(times: number) {
   for (let i = 0; i < times; i++) {
     MockEventSource.latest().triggerError();
 
     if (i < times - 1) {
-      vi.advanceTimersByTime(1500 * Math.pow(2, i));
+      vi.advanceTimersByTime(reconnectDelay(i));
     }
   }
 }
